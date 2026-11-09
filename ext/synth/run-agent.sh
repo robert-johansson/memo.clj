@@ -1,6 +1,7 @@
 #!/bin/bash
 # The memo REPL agent on a Linux machine: run-agent.sh NAME MODEL [extra -J options...].
-# llama.cpp v0.7.0, LLAMA_BUILD=cpu (the default) or cuda, niced, under guard.sh.
+# llama.cpp v0.9.0 (gen.clj 1.2's), built in the gen.clj checkout ~/mlx/gen.clj-src;
+# LLAMA_BUILD=cpu (the default) or cuda, niced, under guard.sh.
 # The tool host is a second JVM the driver starts (memo.synth.tools). Run from a
 # deployed copy of memo.clj. Started again with the same NAME and seed, a run
 # resumes (memo.synth.agent/done-episodes).
@@ -18,6 +19,6 @@ else
 fi
 echo "== $NAME $(date) $BUILD load: $(cut -d' ' -f1-3 /proc/loadavg)" >> $L/$NAME.txt
 GUARD_SECONDS=${GUARD_SECONDS:-21600} GPU_LIMIT_GB=$GPU_GB MIN_AVAIL_GB=24 ~/mlx/gen-clj-tools/guard.sh 56 $L/$NAME.guard \
-  nice -n 10 clojure -J-Dgen.llama.lib=$HOME/mlx/gen.clj-m3/native/build/llama/linux-x86_64-$BUILD/lib \
+  nice -n 10 clojure -J-Dgen.llama.lib=$HOME/mlx/gen.clj-src/native/build/llama/linux-x86_64-$BUILD/lib \
   -J-Dsynth.model=$MODEL -J-Dsynth.out=$L/$NAME "$@" -M:driver -m memo.synth.agent >> $L/$NAME.txt 2>&1
 echo "== $NAME exit $? $(date)" >> $L/$NAME.txt
